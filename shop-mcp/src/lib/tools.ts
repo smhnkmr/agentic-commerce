@@ -176,6 +176,10 @@ export function registerTools(server: McpServer) {
     if (problems.length) return fail(`Cannot start checkout: ${problems.join("; ")}.`);
     const lines = r.lines!.map((l) => ({ id: l.product.id, quantity: l.quantity }));
 
+    const ship = SHIPPING.find((s) => s.id === (shipping ?? "ship-standard"))!;
+    const subtotal = r.lines!.reduce((s, l) => s + l.product.price * l.quantity, 0);
+    const tax = Math.round(subtotal * TAX_RATE);
+    const total = subtotal + ship.amount + tax;
     const base = process.env.ACP_BASE_URL?.replace(/\/+$/, "");
     const key = process.env.ACP_API_KEY;
     let failure = "";
@@ -184,15 +188,18 @@ export function registerTools(server: McpServer) {
         const res = await fetch(`${base}/checkout_sessions`, {
           method: "POST",
           headers: { Authorization: `Bearer ${key}`, "API-Version": "2026-04-17", "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
-          body: JSON.stringify({ items: lines, line_items: lines, currency: "usd" }),
+          body: JSON.stringify({ line_items: lines, currency: "usd", capabilities: {}, selected_fulfillment_options: [{ type: "shipping", option_id: ship.id, item_ids: [] }] }),
           signal: AbortSignal.timeout(15000),
         });
         const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
         if (res.ok && body && typeof body.id === "string") {
-          const totals = (body.totals ?? body.total ?? {}) as Record<string, unknown>;
+          // ACP returns totals as a list of {type, amount} in cents; turn it into the same shape as the local quote.
+          const list = Array.isArray(body.totals) ? (body.totals as { type: string; amount: number }[]) : [];
+          const pick = (t: string) => list.find((x) => x.type === t)?.amount;
+          const totals = { subtotal: (pick("subtotal") ?? subtotal) / 100, shipping: (pick("fulfillment") ?? ship.amount) / 100, tax: (pick("tax") ?? tax) / 100, total: (pick("total") ?? total) / 100, currency: "usd", shipping_option: ship.id };
           const url = typeof body.continue_url === "string" ? body.continue_url : null;
           const status = typeof body.status === "string" ? body.status : "created";
-          const text = `Checkout session ${body.id} created (status: ${status}).\nTotals: ${JSON.stringify(totals)}\n${url ? `The buyer pays here: ${url}` : "No continue_url was returned."}`;
+          const text = `Checkout session ${body.id} created (status: ${status}). Total ${money(totals.total * 100)}: subtotal ${money(totals.subtotal * 100)}, shipping ${money(totals.shipping * 100)}, tax ${money(totals.tax * 100)}.\n${url ? `The buyer adds their details and pays here (card authorized now, charged when it ships): ${url}` : "No continue_url was returned."}`;
           return ok(text, { connected: true, session_id: body.id, status, continue_url: url, totals });
         }
         failure = `the checkout service answered ${res.status}`;
@@ -201,10 +208,6 @@ export function registerTools(server: McpServer) {
       }
     }
 
-    const ship = SHIPPING.find((s) => s.id === (shipping ?? "ship-standard"))!;
-    const subtotal = r.lines!.reduce((s, l) => s + l.product.price * l.quantity, 0);
-    const tax = Math.round(subtotal * TAX_RATE);
-    const total = subtotal + ship.amount + tax;
     const why = failure ? `${failure}` : "ACP_BASE_URL and ACP_API_KEY are not set";
     const text = `The checkout service isn't connected (${why}), so no session was created and nothing can be paid for yet. Local quote only:\n`
       + `Subtotal: ${money(subtotal)}\n${ship.title}: ${money(ship.amount)}\nTax (${TAX_RATE * 100}%): ${money(tax)}\nTotal: ${money(total)}`;
