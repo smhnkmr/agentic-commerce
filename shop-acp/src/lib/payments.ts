@@ -20,6 +20,9 @@ export function stripe() {
   return _stripe;
 }
 
+// Stripe prefixes some messages with "[req_...] "; buyers don't need the request id.
+const clean = (m?: string) => m?.replace(/^\[req_[^\]]+\]\s*/, "");
+
 export interface AuthResult {
   ok: boolean;
   paymentIntentId?: string;
@@ -92,7 +95,7 @@ export async function authorize(opts: {
     return { ok: false, paymentIntentId: pi.id, status: pi.status, credential, message: `Unexpected PaymentIntent status ${pi.status}.` };
   } catch (e) {
     const err = e as Stripe.errors.StripeError;
-    return { ok: false, declineCode: err.decline_code ?? err.code, message: err.message };
+    return { ok: false, declineCode: err.decline_code ?? err.code, message: clean(err.message) };
   }
 }
 
@@ -118,7 +121,7 @@ export async function capture(paymentIntentId: string, held: number, amount?: nu
     return { ok: true, captured: pi.amount_received, released: held - pi.amount_received, status: pi.status };
   } catch (e) {
     const err = e as Stripe.errors.StripeError;
-    return { ok: false, code: err.code, message: err.message };
+    return { ok: false, code: err.code, message: clean(err.message) };
   }
 }
 
@@ -130,7 +133,7 @@ export async function release(paymentIntentId: string): Promise<CaptureResult> {
     return { ok: true, status: pi.status, captured: 0 };
   } catch (e) {
     const err = e as Stripe.errors.StripeError;
-    return { ok: false, code: err.code, message: err.message };
+    return { ok: false, code: err.code, message: clean(err.message) };
   }
 }
 
