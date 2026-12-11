@@ -130,7 +130,7 @@ export default function HostDemo() {
             {toolsSeen.map((t) => (
               <li key={t.name}>
                 <code>{t.name}</code>
-                <span>{t.ui ? `renders ${t.ui.replace("ui://", "")}` : "no view"} · visible to {t.visibility}</span>
+                <span>{t.ui ? `renders ${t.ui.replace("ui://", "")}` : "no view"}, visible to {t.visibility}</span>
               </li>
             ))}
           </ul>

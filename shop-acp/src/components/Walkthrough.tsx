@@ -79,9 +79,11 @@ export default function Walkthrough({ initialSessionId }: { initialSessionId?: s
     <div className="grid">
       <div>
         <section className={`panel step ${stepState(1)}`}>
-          <span className="n">1</span>
-          <div>
-            <h2>The agent builds a cart</h2>
+          <h2>
+            <span className="n">1</span>
+            The agent builds a cart
+          </h2>
+          <div className="pad">
             <p className="sub">It sends the chosen items to <code>POST /checkout_sessions</code>. The store prices them and says what's missing.</p>
             {!sid && (
               <>
@@ -107,9 +109,11 @@ export default function Walkthrough({ initialSessionId }: { initialSessionId?: s
         </section>
 
         <section className={`panel step ${stepState(2)}`}>
-          <span className="n">2</span>
-          <div>
-            <h2>The buyer confirms who and where</h2>
+          <h2>
+            <span className="n">2</span>
+            The buyer confirms who and where
+          </h2>
+          <div className="pad">
             <p className="sub">The agent fills in the email and shipping address with <code>POST /checkout_sessions/{"{id}"}</code>.</p>
             <button disabled={busy || !sid || !open || hasDetails} onClick={() => call({ action: "update", session_id: sid, body: SAMPLE }, "Add buyer and address")}>
               Add sample buyer and address
@@ -118,9 +122,11 @@ export default function Walkthrough({ initialSessionId }: { initialSessionId?: s
         </section>
 
         <section className={`panel step ${stepState(3)}`}>
-          <span className="n">3</span>
-          <div>
-            <h2>The agent pays: authorize only</h2>
+          <h2>
+            <span className="n">3</span>
+            The agent pays: authorize only
+          </h2>
+          <div className="pad">
             <p className="sub">
               It sends a payment token to <code>…/complete</code>. The store checks price and stock again, reserves the stock and places a hold for the total. Nothing is charged yet.
             </p>
@@ -152,9 +158,11 @@ export default function Walkthrough({ initialSessionId }: { initialSessionId?: s
         </section>
 
         <section className={`panel step ${stepState(4)}`}>
-          <span className="n">4</span>
-          <div>
-            <h2>The store ships, then captures</h2>
+          <h2>
+            <span className="n">4</span>
+            The store ships, then captures
+          </h2>
+          <div className="pad">
             <p className="sub">Capture happens on the merchant side, inside the card's hold window (about 7 days). Uncaptured money goes back to the card.</p>
             <div className="row">
               <button disabled={busy || order?.status !== "authorized"} onClick={() => call({ action: "capture", order_id: order?.id, session_id: sid }, "Capture")}>
@@ -192,15 +200,18 @@ export default function Walkthrough({ initialSessionId }: { initialSessionId?: s
       <div>
         <section className="panel" aria-live="polite">
           <h2>Money on the card</h2>
+          <div className="pad">
           <MoneyBar session={session} order={order} />
           {note && <p className={`note ${note.kind ?? ""}`}>{note.text}</p>}
           {mode === "simulated" && (
             <p className="note hold">No Stripe test key is set on this deployment, so payments are simulated: the states match Stripe's, but no PaymentIntent is created.</p>
           )}
+          </div>
         </section>
         {events.length > 0 && (
           <section className="panel">
             <h2>Store log</h2>
+            <div className="pad">
             <ul className="events">
               {events.map((e, i) => (
                 <li key={i}>
@@ -209,11 +220,13 @@ export default function Walkthrough({ initialSessionId }: { initialSessionId?: s
                 </li>
               ))}
             </ul>
+            </div>
           </section>
         )}
         {log.length > 0 && (
           <section className="panel">
             <h2>Protocol traffic</h2>
+            <div className="pad">
             <p className="sub">The ACP requests an agent sends, and this store's responses. Newest first.</p>
             <div className="log">
               {log.map((l, i) => (
@@ -221,12 +234,13 @@ export default function Walkthrough({ initialSessionId }: { initialSessionId?: s
                   <summary>
                     <span>{l.label}</span>
                     <span className="st">
-                      {l.call?.method} {l.call?.path} → {l.status}
+                      {l.call?.method} {l.call?.path}, status {l.status}
                     </span>
                   </summary>
                   <pre>{JSON.stringify({ request: l.call?.body, response: l.response }, null, 2)}</pre>
                 </details>
               ))}
+            </div>
             </div>
           </section>
         )}
@@ -305,7 +319,7 @@ function MoneyBar({ session, order }: { session: Json | null; order: Json | null
       </div>
       <div className="legend">
         <span><i style={{ background: "var(--hold)" }} />on hold, not charged</span>
-        <span><i style={{ background: "var(--pine)" }} />captured</span>
+        <span><i style={{ background: "var(--ok)" }} />captured</span>
         <span><i style={{ background: "var(--release)" }} />released to the card</span>
       </div>
       <dl className="kv">

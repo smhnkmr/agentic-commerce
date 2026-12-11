@@ -19,8 +19,9 @@ export default function Home() {
         <span className={`mode ${mode === "stripe_test" ? "live" : "sim"}`}>{mode === "stripe_test" ? "Stripe test mode" : "Simulated payments"}</span>
       </header>
       <Walkthrough />
-      <section className="panel prose" style={{ marginTop: 24 }}>
+      <section className="panel prose page-gap">
         <h2>For agent developers</h2>
+        <div className="pad">
         <p>
           The ACP endpoints live at <code>{baseUrl()}/checkout_sessions</code> (create, <code>GET</code> and update by id, <code>/complete</code>, <code>/cancel</code>), spec version{" "}
           <code>2026-04-17</code>. They need <code>Authorization: Bearer …</code>, <code>API-Version</code>, and an <code>Idempotency-Key</code> on every POST; a repeated key
@@ -29,6 +30,7 @@ export default function Home() {
         <p>
           <a href="/policies">Store policies</a>. This is a demo: no real products ship and no real money moves.
         </p>
+        </div>
       </section>
     </main>
   );

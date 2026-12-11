@@ -10,11 +10,15 @@ export default function Policies() {
       </header>
       <section className="panel">
         <h2 id="terms">Terms</h2>
-        <p>Orders exist only to show the checkout flow. Payments run in Stripe test mode or are simulated.</p>
+        <div className="pad"><p>Orders exist only to show the checkout flow. Payments run in Stripe test mode or are simulated.</p></div>
+      </section>
+      <section className="panel">
         <h2 id="returns">Returns</h2>
-        <p>There is nothing to return. In a real store, an item that can't ship is removed before capture and its share of the hold is released.</p>
+        <div className="pad"><p>There is nothing to return. In a real store, an item that can't ship is removed before capture and its share of the hold is released.</p></div>
+      </section>
+      <section className="panel">
         <h2 id="privacy">Privacy</h2>
-        <p>Use sample details only. Session data is kept in a demo database and can be deleted at any time.</p>
+        <div className="pad"><p>Use sample details only. Session data is kept in a demo database and can be deleted at any time.</p></div>
       </section>
     </main>
   );

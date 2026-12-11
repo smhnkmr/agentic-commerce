@@ -28,6 +28,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <a href={`/checkout/${o.session_id}`}>Checkout details</a>
       </header>
       <section className="panel">
+        <h2>Order summary</h2>
+        <div className="pad">
         <table className="totals">
           <tbody>
             {o.data.lines.map((l) => (
@@ -41,6 +43,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           </tbody>
         </table>
         {o.data.note && <p className="note">{o.data.note}</p>}
+        </div>
       </section>
     </main>
   );
